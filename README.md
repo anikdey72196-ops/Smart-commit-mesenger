@@ -41,7 +41,7 @@ Open your terminal and pull a free, 100% offline local model:
 ```bash
 ollama pull qwen2.5-coder:7b
 ```
-*(For lower RAM/VRAM machines, use `ollama pull qwen2.5-coder:3b` or `ollama pull qwen2.5-coder:1.5b`. If you have an Ollama Cloud plan, you can also use `gpt-oss:20b-cloud`.)*
+*(For lower RAM/VRAM machines, use `ollama pull qwen2.5-coder:3b` or `ollama pull qwen2.5-coder:1.5b`. If you don't have Ollama, then you can replace that with a Gemini API key [from Google AI Studio])*
 
 ---
 
