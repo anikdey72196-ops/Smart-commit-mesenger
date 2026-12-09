@@ -69,6 +69,7 @@ def get_remote_branches(remote="origin"):
 def switch_branch(branch_name, create=False):
     """
     Switches to branch_name. If create=True, creates a new branch via checkout -b.
+    Automatically stashes and restores local changes if they would be overwritten.
     Returns (success: bool, message: str)
     """
     branch_name = branch_name.strip()
@@ -82,7 +83,25 @@ def switch_branch(branch_name, create=False):
     )
     if result.returncode == 0:
         return True, result.stdout.strip() or f"Switched to branch '{branch_name}'."
-    return False, (result.stderr or result.stdout).strip()
+
+    err_msg = (result.stderr or result.stdout).strip()
+    if "would be overwritten by checkout" in err_msg:
+        if stash_changes("smartcommit-auto-switch-stash"):
+            retry = subprocess.run(
+                cmd,
+                capture_output=True, text=True, encoding='utf-8', errors='replace'
+            )
+            if retry.returncode == 0:
+                pop_ok, pop_err = pop_stash()
+                base_msg = retry.stdout.strip() or f"Switched to branch '{branch_name}'."
+                if not pop_ok:
+                    return True, f"{base_msg} (Note: Restoring stashed changes needs manual resolution: {pop_err})"
+                return True, f"{base_msg} (Local changes auto-stashed and restored.)"
+            # Restore stash if checkout still failed
+            pop_stash()
+            err_msg = (retry.stderr or retry.stdout).strip()
+
+    return False, err_msg
 
 def fetch_remote(remote=None, timeout=12):
     """
